@@ -48,7 +48,12 @@ get_var() {
 
 AUTH_SECRET="$(get_var AUTH_SECRET)";             [ -z "$AUTH_SECRET" ] && AUTH_SECRET="$(gen 32)"
 POSTGRES_PASSWORD="$(get_var POSTGRES_PASSWORD)"; [ -z "$POSTGRES_PASSWORD" ] && POSTGRES_PASSWORD="$(gen 16)"
-ADMIN_EMAIL="$(get_var ADMIN_EMAIL)";             [ -z "$ADMIN_EMAIL" ] && ADMIN_EMAIL="admin@${DOMAIN}"
+# Admin login email: an existing .env wins, then ADMIN_EMAIL from the environment,
+# then the ACME email, then admin@<domain>. Lets you do:
+#   ADMIN_EMAIL=admin@givtrade.com ./deploy.sh deposit.givtrade.com admin@givtrade.com
+ADMIN_EMAIL_ENV="${ADMIN_EMAIL:-}"
+ADMIN_EMAIL="$(get_var ADMIN_EMAIL)"
+[ -z "$ADMIN_EMAIL" ] && ADMIN_EMAIL="${ADMIN_EMAIL_ENV:-${ACME_EMAIL:-admin@${DOMAIN}}}"
 CRON_SECRET="$(get_var CRON_SECRET)";               [ -z "$CRON_SECRET" ] && CRON_SECRET="$(gen 24)"
 ADMIN_PASSWORD="$(get_var ADMIN_PASSWORD)";       NEW_ADMIN=0
 if [ -z "$ADMIN_PASSWORD" ]; then ADMIN_PASSWORD="$(gen 9)"; NEW_ADMIN=1; fi

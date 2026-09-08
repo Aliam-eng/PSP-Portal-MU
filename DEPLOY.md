@@ -29,9 +29,9 @@ dig +short deposit.givtrade.com     # must print this server's IP
 ## 2. Deploy
 
 ```bash
-git clone https://github.com/Aliam-eng/PSP-Portal.git
-cd PSP-Portal
-./deploy.sh deposit.givtrade.com ops@givtrade.com
+git clone https://github.com/Aliam-eng/PSP-Portal-MU.git
+cd PSP-Portal-MU
+./deploy.sh deposit.givtrade.com admin@givtrade.com
 ```
 
 That single command:
@@ -41,6 +41,14 @@ That single command:
 2. Builds and starts `db`, `web`, `caddy` and `sweeper`.
 3. Runs `prisma migrate deploy`, then seeds the initial admin.
 4. Caddy issues the Let's Encrypt certificate on the first request.
+
+The admin login email is taken from the second argument, so it becomes
+`admin@givtrade.com` here. To use a different address for Let's Encrypt than for the
+admin login, set it explicitly:
+
+```bash
+ADMIN_EMAIL=admin@givtrade.com ./deploy.sh deposit.givtrade.com ops@givtrade.com
+```
 
 It prints the admin email and password at the end. **Save them** — the password is only shown
 on the first deploy.
@@ -57,7 +65,7 @@ Caddy block to paste into your existing proxy.
 ### Re-deploying later
 
 ```bash
-git pull && ./deploy.sh deposit.givtrade.com ops@givtrade.com
+git pull && ./deploy.sh deposit.givtrade.com admin@givtrade.com
 ```
 
 Existing secrets and the admin password are read back out of `.env` and preserved. Migrations
