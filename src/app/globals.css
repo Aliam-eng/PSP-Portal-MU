@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Semantic ring token reused by focus states across primitives. */
+    --ring: 79 70 229; /* brand-600 */
+  }
+
+  * {
+    @apply border-slate-200;
+  }
+
+  html {
+    @apply scroll-smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* Calm, near-white canvas with an extremely subtle cool tint at the top. */
+    background-image: radial-gradient(
+      120% 80% at 50% -20%,
+      rgb(99 102 241 / 0.06) 0%,
+      rgb(99 102 241 / 0) 60%
+    );
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: rgb(79 70 229 / 0.15);
+    color: #312e81;
+  }
+
+  /* Visible, on-brand focus for keyboard users only. */
+  :focus-visible {
+    @apply outline-none;
+  }
+
+  /* Refined, unobtrusive scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply rounded-full border-[3px] border-solid border-transparent bg-slate-300 bg-clip-content;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+}
+
+@layer components {
+  /* Focus ring shared by all interactive primitives. */
+  .focus-ring {
+    outline: none;
+    transition: box-shadow 0.15s ease;
+  }
+  .focus-ring:focus-visible {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgb(99 102 241 / 0.65);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Honour users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

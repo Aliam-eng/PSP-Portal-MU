@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: psp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-psp}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-psp}"
+      POSTGRES_DB: "${POSTGRES_DB:-psp_portal}"
+    # The web service reaches the DB over the internal network (db:5432).
+    # Uncomment to also expose it on the host (pick a free port to avoid clashes):
+    # ports:
+    #   - "5544:5432"
+    volumes:
+      - psp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-psp} -d ${POSTGRES_DB:-psp_portal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: psp-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-psp}:${POSTGRES_PASSWORD:-psp}@db:5432/${POSTGRES_DB:-psp_portal}?schema=public"
+      # CHANGE THESE before any real deployment (see .env.production.example):
+      AUTH_SECRET: "${AUTH_SECRET:?set AUTH_SECRET — run: openssl rand -hex 32}"
+      APP_BASE_URL: "${APP_BASE_URL:-http://localhost:3000}"
+      # External CRM that credits the trading account on a confirmed payment.
+      CRM_URL: "${CRM_URL:-}"
+      CRM_API_KEY: "${CRM_API_KEY:-}"
+      # Initial admin (created on first boot when RUN_SEED=true). Admin can change
+      # the password later from inside the app (Settings → Account).
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@psp.local}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-changeme}"
+      RUN_SEED: "true"
+    ports:
+      - "3000:3000"
+    healthcheck:
+      # Node 20 has a global fetch — no extra tooling needed in the slim image.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  psp_pgdata:
