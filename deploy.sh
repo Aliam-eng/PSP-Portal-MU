@@ -43,7 +43,8 @@ gen() {
 }
 get_var() {
   [ -f "$ENV_FILE" ] || return 0
-  grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- | sed 's/^"//;s/"$//'
+  # `|| true` so a missing key (grep exit 1) doesn't abort the script under set -e.
+  { grep -E "^$1=" "$ENV_FILE" || true; } | head -1 | cut -d= -f2- | sed 's/^"//;s/"$//'
 }
 
 AUTH_SECRET="$(get_var AUTH_SECRET)";             [ -z "$AUTH_SECRET" ] && AUTH_SECRET="$(gen 32)"
@@ -69,6 +70,7 @@ DATABASE_URL=postgresql://psp:$POSTGRES_PASSWORD@db:5432/psp_portal?schema=publi
 ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_PASSWORD=$ADMIN_PASSWORD
 CRON_SECRET=$CRON_SECRET
+SWEEP_INTERVAL=300
 RUN_SEED=true
 WEB_PORT=$WEB_PORT
 EOF
