@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { createPayment, RivalError } from "@/lib/rival";
 import { computeFee, computeTotal } from "@/lib/fees";
+import { clientIp } from "@/lib/client-ip";
+import { depositRateLimit } from "@/lib/deposit-rate-limit";
 
 // Public (no-login) deposit creation. The client enters their MT5 account
 // number and amount; we create a Whish Pay link and return it.
@@ -33,6 +35,21 @@ export async function POST(req: Request) {
       { error: `Minimum deposit is ${minDeposit.toFixed(2)} ${currency.toUpperCase()}` },
       { status: 400 }
     );
+  }
+
+  // Rate limit: one new deposit link per IP per minute (DEPOSIT_MAX_PER_MIN).
+  // Checked after validation so a rejected amount doesn't use up the allowance.
+  // If the client IP can't be resolved, fail OPEN rather than lump every client
+  // into one shared bucket and block them all.
+  const ip = clientIp(req.headers);
+  if (ip !== "unknown") {
+    const rate = depositRateLimit(ip);
+    if (!rate.ok) {
+      return NextResponse.json(
+        { error: "Please wait a minute before starting another deposit." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
   }
 
   // Fee is added on top: client pays (amount + fee); MT5 is credited `amount`.

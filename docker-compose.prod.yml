@@ -30,6 +30,9 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       RUN_SEED: ${RUN_SEED}
       CRON_SECRET: ${CRON_SECRET}
+      API_RATE_RPM: ${API_RATE_RPM:-60}
+      API_MAX_CONCURRENT: ${API_MAX_CONCURRENT:-5}
+      DEPOSIT_MAX_PER_MIN: ${DEPOSIT_MAX_PER_MIN:-1}
     expose:
       - "3000" # internal only; Caddy terminates TLS and proxies to it
 

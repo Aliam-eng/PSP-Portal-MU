@@ -6,5 +6,10 @@
 
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy web:3000
+	reverse_proxy web:3000 {
+		# Set the real client IP from the actual socket peer, overwriting any
+		# value the client tried to spoof. The app reads this (src/lib/client-ip.ts)
+		# for the deposit anti-flood rate limit.
+		header_up X-Real-IP {remote_host}
+	}
 }
